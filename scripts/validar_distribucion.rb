@@ -11,6 +11,18 @@ manifiesto = JSON.parse((raiz / "skills-manifest.json").read)
 abort "schemaVersion no compatible" unless manifiesto["schemaVersion"] == 1
 abort "No hay skills distribuidas" unless manifiesto["skills"].is_a?(Array) && !manifiesto["skills"].empty?
 
+def validar_archivos_paquete(ruta, declarados)
+  entradas = ruta.glob("**/*", File::FNM_DOTMATCH).reject { |entrada| %w[. ..].include?(entrada.basename.to_s) }
+  enlaces = entradas.select(&:symlink?).map { |entrada| entrada.relative_path_from(ruta).to_s }
+  abort "Enlaces simbólicos en el paquete #{ruta}: #{enlaces.sort.join(', ')}" unless enlaces.empty?
+
+  archivos = entradas.reject(&:directory?).map { |entrada| entrada.relative_path_from(ruta).to_s }
+  extras = archivos - declarados
+  faltantes = declarados - archivos
+  abort "Archivos no declarados en #{ruta}: #{extras.sort.join(', ')}" unless extras.empty?
+  abort "Archivos ausentes en #{ruta}: #{faltantes.sort.join(', ')}" unless faltantes.empty?
+end
+
 manifiesto["skills"].each do |skill|
   nombre = skill.fetch("name")
   ruta = raiz / skill.fetch("path")
@@ -21,6 +33,7 @@ manifiesto["skills"].each do |skill|
   abort "Directorio de skill ausente: #{ruta}" unless ruta.directory?
   abort "Lista de archivos inválida para #{nombre}" unless archivos.is_a?(Array) && archivos.uniq == archivos
   abort "Hashes incompletos para #{nombre}" unless hashes.keys.sort == archivos.sort
+  validar_archivos_paquete(ruta, archivos)
 
   version = (raiz / skill.fetch("versionFile")).read.strip
   abort "Versión divergente para #{nombre}" unless version == skill.fetch("version")
@@ -83,7 +96,9 @@ abort "Skill no encontrada en el plugin" unless (raiz / "skills" / nombre_plugin
 abort "Versión del marketplace Claude divergente" unless mercado_claude.fetch("plugins").any? { |entrada| entrada["name"] == nombre_plugin && entrada["source"] == "./plugins/claude/versat-mcp" && entrada["version"] == version_plugin }
 abort "Configuración MCP del plugin Claude divergente" unless (paquete_claude / ".mcp.json").read == (raiz / ".mcp.json").read
 abort "Manifiesto del plugin Claude divergente" unless (paquete_claude / ".claude-plugin/plugin.json").read == (raiz / ".claude-plugin/plugin.json").read
-manifiesto.fetch("skills").find { |skill| skill["name"] == nombre_plugin }.fetch("files").each do |archivo|
+archivos_plugin = manifiesto.fetch("skills").find { |skill| skill["name"] == nombre_plugin }.fetch("files")
+validar_archivos_paquete(paquete_claude / "skills" / nombre_plugin, archivos_plugin)
+archivos_plugin.each do |archivo|
   origen = raiz / "skills" / nombre_plugin / archivo
   copia = paquete_claude / "skills" / nombre_plugin / archivo
   abort "Skill del plugin Claude divergente: #{archivo}" unless copia.file? && copia.read == origen.read

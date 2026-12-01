@@ -16,7 +16,7 @@
         "agents/openai.yaml"
       ],
       "sha256": {
-        "SKILL.md": "3e70ad34b44577f596e75703e8401fb5272af7771cbc7fd494a3bc8b2c548eb0",
+        "SKILL.md": "2afbec9566a4693b77b0b56d2d35560d61157c16cc6abf5228b8cae2c5c2d708",
         "VERSION": "beaa44871c9751813fb031675a9e683a64761268ecad37bad4489c1cd275ecc3",
         "agents/openai.yaml": "b2c33c1400062a15ccccd8747d7aefb11048bf16106bcd7120b78b6284bcbc81"
       }
