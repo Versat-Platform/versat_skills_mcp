@@ -163,23 +163,13 @@ Si la conexión funciona, continúe con [Instalar o actualizar la skill](#instal
 | Servidor configurado, pero sin tools | Revise que esté habilitado y aprobado en el cliente, la URL completa y posibles restricciones de su organización |
 | Timeout o `reintentar=true` | Espere el plazo indicado y revise conectividad; no repita escrituras con resultado incierto |
 
-No envíe capturas con tokens ni copie cuerpos técnicos al reportar un problema. Para el comportamiento de negocio ante bloqueos o fallos, consulte [Autenticación](skills/versat-mcp/references/authentication.md) y [Resultados y recuperación](skills/versat-mcp/references/resultados.md).
+No envíe capturas con tokens ni copie cuerpos técnicos al reportar un problema. Para el comportamiento de negocio ante bloqueos o fallos, consulte la guía del servidor con `versat_obtener_guia_uso`.
 
-## Contenido
+## Encontrar herramientas por tarea
 
-La entrada [versat-mcp](skills/versat-mcp/SKILL.md) selecciona el flujo y carga solo las referencias pertinentes:
+La skill [versat-mcp](skills/versat-mcp/SKILL.md) indica al agente que envíe la tarea a `versat_obtener_guia_uso`. Por ejemplo, `{"tarea":"consultar una entidad por RUC"}` devuelve los nombres vigentes y sus indicadores de solo lectura.
 
-| Referencia | Cuándo usarla |
-| --- | --- |
-| [Entidades](skills/versat-mcp/references/entidades.md) | Personas, empresas, documentos y datos relacionados |
-| [Facturas](skills/versat-mcp/references/facturas.md) | Insumos, granos y facturas financieras |
-| [Recibos](skills/versat-mcp/references/recibos.md) | Recibos, movimientos de caja, cuotas y facturas vinculadas |
-| [Recursos humanos](skills/versat-mcp/references/recursos-humanos.md) | AR05, AR11 y AR51; siete catálogos OR, sus detalles y recuperación de altas parciales |
-| [Catálogos](skills/versat-mcp/references/catalogos.md) | Resolver IDs compatibles con el campo y recurso |
-| [Resultados y recuperación](skills/versat-mcp/references/resultados.md) | Errores, reintentos, creaciones parciales y paginación |
-| [Autenticación](skills/versat-mcp/references/authentication.md) | Credenciales, denegación y validación de acceso indeterminada |
-
-El contrato vigente de las tools y las validaciones del servidor prevalecen sobre la skill. Use `versat_obtener_guia_uso`, el resource `versat://guia/uso` o el prompt `versat_usar_mcp` para obtener la guía del servidor conectado.
+La llamada sin tarea devuelve la guía completa. También está disponible como resource `versat://guia/uso` y prompt `versat_usar_mcp`. Si una instalación anterior todavía no anuncia `tarea`, use el descubrimiento nativo de herramientas del cliente hasta actualizar la conexión.
 
 ## Instalar o actualizar la skill
 
@@ -212,7 +202,7 @@ Valide el paquete desde el clon; el script requiere Ruby y sus bibliotecas está
 ruby scripts/validar_distribucion.rb
 ```
 
-Copie la carpeta completa `skills/versat-mcp` al directorio de skills compatible con su cliente. Conserve `SKILL.md`, `VERSION`, `agents/` y `references/`: copiar solo la entrada rompe las referencias. Para actualizar una instalación existente, use el mecanismo de sustitución del cliente y evite mezclar archivos de versiones distintas.
+Copie la carpeta completa `skills/versat-mcp` al directorio de skills compatible con su cliente. Conserve `SKILL.md`, `VERSION` y `agents/`. Sustituya la carpeta completa para retirar las referencias de versiones anteriores. Para actualizar una instalación existente, use el mecanismo de sustitución del cliente y evite mezclar archivos de versiones distintas.
 
 Si el cliente no admite skills, continúe con la guía MCP. No es necesario copiar instrucciones aisladas en prompts para habilitar las tools.
 
@@ -227,7 +217,7 @@ Si el cliente no admite skills, continúe con la guía MCP. No es necesario copi
 
 ## Mantener la distribución
 
-1. Actualice la skill y solo las referencias afectadas, siguiendo las reglas y contratos vigentes del servidor.
+1. Mantenga la skill como entrada a la búsqueda por tarea del servidor.
 2. Si cambia una orientación transversal, alinee también la guía MCP que comparten tool, resource y prompt.
 3. Incremente `skills/versat-mcp/VERSION`, la versión de `skills-manifest.json` y la de los manifiestos del plugin. Registre todo archivo de la skill distribuido y recalcule sus hashes SHA-256.
 4. Ejecute `ruby scripts/validar_distribucion.rb` y `git diff --check`.
