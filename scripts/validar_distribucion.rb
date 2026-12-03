@@ -79,13 +79,16 @@ plugin = JSON.parse((raiz / "plugin.json").read)
 plugin_codex = JSON.parse((raiz / ".codex-plugin/plugin.json").read)
 plugin_claude = JSON.parse((raiz / ".claude-plugin/plugin.json").read)
 paquete_claude = raiz / "plugins/claude/versat-mcp"
+paquete_codex = raiz / "plugins/codex/versat-mcp"
+plugin_codex_distribuido = JSON.parse((paquete_codex / ".codex-plugin/plugin.json").read)
+plugin_portatil_codex = JSON.parse((paquete_codex / "plugin.json").read)
 plugin_claude_distribuido = JSON.parse((paquete_claude / ".claude-plugin/plugin.json").read)
 mercado_codex = JSON.parse((raiz / ".agents/plugins/marketplace.json").read)
 mercado_claude = JSON.parse((raiz / ".claude-plugin/marketplace.json").read)
 mcp_portatil = JSON.parse((raiz / "mcp.json").read)
 mcp_nativo = JSON.parse((raiz / ".mcp.json").read)
 
-[plugin, plugin_codex, plugin_claude, plugin_claude_distribuido].each do |datos|
+[plugin, plugin_codex, plugin_claude, plugin_claude_distribuido, plugin_codex_distribuido, plugin_portatil_codex].each do |datos|
   abort "Nombre divergente en el plugin" unless datos["name"] == nombre_plugin
   abort "Versión divergente en el plugin" unless datos["version"] == version_plugin
 end
@@ -104,7 +107,7 @@ archivos_plugin.each do |archivo|
   abort "Skill del plugin Claude divergente: #{archivo}" unless copia.file? && copia.read == origen.read
 end
 abort "Marketplace Codex inválido" unless mercado_codex.fetch("plugins").any? do |entrada|
-  entrada["name"] == nombre_plugin && entrada.dig("source", "source") == "local" && entrada.dig("source", "path") == "./" && entrada.dig("policy", "authentication") == "ON_INSTALL"
+  entrada["name"] == nombre_plugin && entrada.dig("source", "source") == "local" && entrada.dig("source", "path") == "./plugins/codex/versat-mcp" && entrada.dig("policy", "authentication") == "ON_INSTALL"
 end
 
 url_portatil = mcp_portatil.dig("mcpServers", "versat", "url")
@@ -115,6 +118,18 @@ abort "Transporte MCP nativo inválido" unless mcp_nativo.dig("mcpServers", "ver
 
 [mcp_portatil, mcp_nativo].each do |configuracion|
   abort "No incluya credenciales en el plugin" unless configuracion.fetch("mcpServers").fetch("versat").keys.sort == %w[type url]
+end
+
+validar_archivos_paquete(paquete_codex / "skills" / nombre_plugin, archivos_plugin)
+archivos_plugin.each do |archivo|
+  abort "Skill del plugin Codex divergente: #{archivo}" unless (paquete_codex / "skills" / nombre_plugin / archivo).read == (raiz / "skills" / nombre_plugin / archivo).read
+end
+abort "Manifiesto del plugin Codex divergente" unless plugin_codex_distribuido == plugin_codex && plugin_portatil_codex == plugin
+abort "Icono del plugin Codex divergente" unless (paquete_codex / "assets/versat-icono.png").binread == (raiz / "assets/versat-icono.png").binread
+[["mcp.json", "headers", mcp_portatil], [".mcp.json", "http_headers", mcp_nativo]].each do |archivo, clave, base|
+  esperado = base.fetch("mcpServers").fetch("versat").merge(clave => { "X-Versat-Mcp-Catalogo" => "compacto-v1" })
+  codex = JSON.parse((paquete_codex / archivo).read)
+  abort "Configuración MCP Codex divergente: #{archivo}" unless codex.fetch("mcpServers") == { "versat" => esperado }
 end
 
 puts "Distribución de skills y plugin válida."
