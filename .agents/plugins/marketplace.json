@@ -8,7 +8,7 @@
       "name": "versat-mcp",
       "source": {
         "source": "local",
-        "path": "./"
+        "path": "./plugins/codex/versat-mcp"
       },
       "policy": {
         "installation": "AVAILABLE",
