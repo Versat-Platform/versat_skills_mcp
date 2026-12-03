@@ -28,4 +28,4 @@ Resuelva referencias con las consultas disponibles y confirme en la conversació
 
 ## Interpretar el resultado
 
-Si el servidor indica falta de acceso, detención, validación, espera o resultado incierto, siga esa señal. El fallback por herramientas ausentes aplica antes de una llamada y nunca sustituye una validación o un rechazo. Informe el resultado en términos de negocio y muestre identificadores solo cuando ayuden a distinguir o verificar registros.
+Si el servidor indica falta de acceso, detención, validación, espera o resultado incierto, siga esa señal. El fallback por herramientas ausentes aplica antes de una llamada y nunca sustituye una validación o un rechazo. Si OAuth necesita renovar, use la conexión vigente. Si el cliente vuelve a pedir autorización, indique al usuario autorizar esa misma conexión en el cliente. Nunca solicite credenciales en la conversación. Informe el resultado en términos de negocio y muestre identificadores solo cuando ayuden a distinguir o verificar registros.
