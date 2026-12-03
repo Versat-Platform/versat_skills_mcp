@@ -1,16 +1,31 @@
 ---
 name: versat-mcp
-description: "Encontrar herramientas del MCP Versat para una tarea de negocio. Usar cuando el usuario quiera consultar u operar datos de Versat."
+description: "Consultar y operar datos de Versat mediante sus herramientas MCP. Ayuda a elegir la herramienta, interpretar su contrato y continuar si el catálogo visible está incompleto."
 ---
 
 # Versat MCP
 
-Llame a `versat_obtener_guia_uso` con `tarea` para encontrar herramientas de Versat. Describa la acción y el recurso sin incluir datos personales ni credenciales. Use la herramienta y, si se indica, el identificador de acción devueltos. Siga el contrato correspondiente. Si la guía devuelve un selector de catálogo, use el resolutor indicado y consulte su contrato con el mismo selector.
+## Elegir la herramienta
 
-Si el cliente no ofrece la guía, el parámetro `tarea` o una herramienta sugerida, use las herramientas de Versat disponibles en la sesión y el mecanismo de descubrimiento del cliente, si existe. Para una consulta, ejecute solo una herramienta de lectura que resuelva la tarea según su descripción y parámetros. Si no encuentra una herramienta pertinente o no puede comprobar su disponibilidad, diga que la consulta no se ejecutó. Use las señales de acceso, detención, validación y reintento del servidor para decidir cómo responder a un error de una llamada efectuada.
+Identifique la acción y el recurso solicitados. Distinga consultar, buscar un identificador, crear una cabecera o un documento completo, corregir un registro y cambiar su estado. Si la solicitud combina etapas, resuelva cada una por separado. Para consultas y preparación use herramientas de solo lectura.
 
-Para una escritura solicitada, use la herramienta de escritura disponible que corresponda. Si su descripción remite a un contrato, obténgalo con `versat_obtener_contrato_herramienta` y resuelva las referencias requeridas con las consultas indicadas. Cuando use una herramienta de familia, pida el contrato con el nombre de la familia y la acción exacta. Resuelva en la conversación las confirmaciones de negocio aplicables y ejecute la acción con la conexión vigente. Nunca solicite credenciales para escribir. Si falta el contrato o una consulta necesaria, informe que no inició la escritura. Respete las confirmaciones, la autorización y el tratamiento de resultados inciertos del servidor.
+Si está disponible, llame a `versat_obtener_guia_uso` con `tarea`, por ejemplo «buscar una entidad por nombre» o «consultar las cuentas válidas para una factura financiera». Describa el objetivo sin incluir nombres de personas, documentos ni credenciales. Use el nombre exacto devuelto y compruebe que la herramienta está disponible en la sesión.
 
-Para un inventario, use el catálogo nativo del cliente y recorra las páginas que estén disponibles. Si solo pudo comprobar una parte, informe el alcance comprobado.
+Si falta la guía, el argumento `tarea` o la herramienta sugerida, use el descubrimiento que el cliente realmente ofrezca y revise las descripciones y los parámetros de las herramientas visibles. Una descripción breve puede omitir un ejemplo. Si dispone de `versat_obtener_contrato_herramienta`, consulte el contrato completo. Si no hay una ruta pertinente y visible, diga que la consulta no se ejecutó.
 
-Si el pedido combina lectura y escritura, busque cada etapa por separado. Si la operación es ambigua, aclare la intención antes de elegir una herramienta.
+## Consultar y resolver referencias
+
+- **Entidades por nombre:** use `versat_listar_entidades` con `nombre` y `vistaResumida=true`. Si falta el listado, use `versat_consultar_entidad` con `consulta=resumen`, `filtroCampo=Descripcion_cb` y el nombre en `filtroValor`. Si hay varias coincidencias o `requiereSeleccion=true`, pida confirmar el candidato antes de abrir su ficha.
+- **Entidades por RUC:** use `versat_buscar_entidades_por_ruc` con el RUC textual tal como fue informado. Si se confirma un candidato, consulte su ficha por `id`. Un número de RUC y un identificador interno de RUC son campos distintos.
+- **Catálogos:** prefiera el buscador específico de la operación para resolver cuentas, tipos de documento, productos y otras referencias. Si la guía devuelve un resolutor y un `catalogo`, obtenga el contrato con `nombre` y `catalogo`, y envíe ese selector junto con el objeto `criterios`. Use el catálogo que corresponda al documento y verifique las coincidencias antes de elegir.
+- **Resultados paginados:** revise el alcance y la continuación. Si necesita seguir buscando, conserve los filtros y el tamaño y envíe la página y la variante que correspondan. Una muestra vacía o incompleta no demuestra que el registro no exista.
+
+## Ejecutar escrituras solicitadas
+
+Compruebe el contrato, los campos obligatorios y las consultas auxiliares. Si el contrato se obtiene omitiendo el argumento de datos, hágalo solo cuando la propia herramienta documente ese comportamiento. Para una familia, obtenga el contrato con el nombre de la familia y la `accion` exacta. Envíe `accion` y el objeto `argumentos` con los nombres y tipos del contrato. Un parámetro de texto JSON se envía como texto y un parámetro de objeto se envía como objeto.
+
+Resuelva referencias con las consultas disponibles y confirme en la conversación los datos o acciones que lo requieran. Use la conexión vigente. Si falta un requisito necesario, pida el dato o explique el impedimento antes de escribir. Conserve los identificadores de las etapas confirmadas. Si recibió un resultado parcial o incierto, concilie el estado antes de seguir y evite reenviar la escritura. En recursos con estado, un borrador puede quedar fuera de las consultas hasta que se aplique.
+
+## Interpretar el resultado
+
+Si el servidor indica falta de acceso, detención, validación, espera o resultado incierto, siga esa señal. El fallback por herramientas ausentes aplica antes de una llamada y nunca sustituye una validación o un rechazo. Informe el resultado en términos de negocio y muestre identificadores solo cuando ayuden a distinguir o verificar registros.
