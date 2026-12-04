@@ -1,26 +1,36 @@
 ---
 name: versat-mcp
-description: "Consultar y operar datos de Versat mediante sus herramientas MCP. Ayuda a elegir la herramienta, interpretar su contrato y continuar si el catálogo visible está incompleto."
+description: "Consultar, preparar y operar registros en Versat. Incluye rutas directas para sugerir datos desde el historial de facturas y recibos AF51."
 ---
 
 # Versat MCP
+
+## Preparar con historial
+
+Para sugerir datos faltantes en AF31, AI71, AG91 o AF51, llame directamente a `versat_preparar_registro` si está visible y el borrador ya tiene el contexto requerido. Envíe el recurso y los JSON parciales de cabecera y detalles como texto en `cabeceraJson` y `detallesJson`. Conserve `detalle`, `cuerpo` y `subdetalles`. Para AF51 envíe la entidad del recibo y todos los detalles `Financ_factura` juntos, cada uno con su propia entidad y operación de documento. Caja usa Entrada/Salida y moneda. Use las sugerencias verificadas y sus documentos fuente para responder. La preparación es de solo lectura.
 
 ## Elegir la herramienta
 
 Identifique la acción y el recurso solicitados. Distinga consultar, buscar un identificador, crear una cabecera o un documento completo, corregir un registro y cambiar su estado. Si la solicitud combina etapas, resuelva cada una por separado. Para consultas y preparación use herramientas de solo lectura.
 
-Si está disponible, llame a `versat_obtener_guia_uso` con `tarea`, por ejemplo «buscar una entidad por nombre» o «consultar las cuentas válidas para una factura financiera». Describa el objetivo sin incluir nombres de personas, documentos ni credenciales. Use el nombre exacto devuelto y compruebe que la herramienta está disponible en la sesión.
+Si la herramienta visible corresponde a la tarea y conoce sus argumentos, llámela directamente. Use `versat_obtener_guia_uso` con `tarea` cuando necesite encontrar o distinguir rutas. Describa el objetivo sin incluir nombres de personas, documentos ni credenciales. Use el nombre exacto devuelto y compruebe que está disponible.
 
-Si falta la guía, el argumento `tarea` o la herramienta sugerida, use el descubrimiento que el cliente realmente ofrezca y revise las descripciones y los parámetros de las herramientas visibles. Una descripción breve puede omitir un ejemplo. Si dispone de `versat_obtener_contrato_herramienta`, consulte el contrato completo. Si no hay una ruta pertinente y visible, diga que la consulta no se ejecutó.
+Si falta la guía, el argumento `tarea` o la herramienta sugerida, revise las herramientas visibles o use el descubrimiento del cliente. Consulte `versat_obtener_contrato_herramienta` cuando falten datos del contrato para construir la llamada. Si no hay una ruta visible, indique que la consulta no se ejecutó.
 
 ## Consultar y resolver referencias
 
 - **Entidades por nombre:** use `versat_listar_entidades` con `nombre` y `vistaResumida=true`. Si falta el listado, use `versat_consultar_entidad` con `consulta=resumen`, `filtroCampo=Descripcion_cb` y el nombre en `filtroValor`. Si hay varias coincidencias o `requiereSeleccion=true`, pida confirmar el candidato antes de abrir su ficha.
 - **Entidades por RUC:** use `versat_buscar_entidades_por_ruc` con el RUC textual tal como fue informado. Si se confirma un candidato, consulte su ficha por `id`. Un número de RUC y un identificador interno de RUC son campos distintos.
-- **Catálogos:** prefiera el buscador específico de la operación para resolver cuentas, tipos de documento, productos y otras referencias. Si la guía devuelve un resolutor y un `catalogo`, obtenga el contrato con `nombre` y `catalogo`, y envíe ese selector junto con el objeto `criterios`. Use el catálogo que corresponda al documento y verifique las coincidencias antes de elegir.
+- **Catálogos:** prefiera el buscador específico de la operación para resolver cuentas, tipos de documento, productos y otras referencias. Si la guía devuelve un resolutor y un `catalogo`, obtenga el contrato con `nombre` y `catalogo`, y envíe ese selector junto con el objeto `criterios`. Use el catálogo que corresponda al documento y verifique las coincidencias antes de elegir. Cuando una respuesta incluya `rutasSeguimiento`, use el nombre publicado y su selector para la consulta correspondiente.
 - **Resultados paginados:** revise el alcance y la continuación. Si necesita seguir buscando, conserve los filtros y el tamaño y envíe la página y la variante que correspondan. Una muestra vacía o incompleta no demuestra que el registro no exista.
 
+## Registrar una factura financiera simple
+
+Si la guía devuelve un `flujo` para el alta financiera, siga sus pasos en orden. Con ambas herramientas visibles, use `versat_preparar_factura_financiero` para verificar las referencias del comprobante, incluyendo el RUC cuando exista, y `versat_agregar_factura_completa_financiero` para registrar el borrador. La preparación recorre las páginas necesarias dentro de la misma llamada. Si falta clasificación, la preparación puede proponer la cuenta, la actividad y los centros juntos desde facturas aplicadas compatibles. La tributación mostrada como antecedente pertenece a esa factura. Resuelva la del comprobante nuevo con sus propios datos y las reglas vigentes. Use los `argumentosAlta` listos o los de la propuesta verificada que se elija. Si están completos, envíelos directamente al alta y omita las consultas adicionales de contrato. Solo sincronice la skill si el usuario lo solicita. Con el id confirmado informe el borrador sin buscarlo en el listado.
+
 ## Ejecutar escrituras solicitadas
+
+Para registrar y aplicar una factura AF31, AI71 o AG91, envíe `validarParaAplicar=true` en el alta completa. También puede usar esta opción en `versat_preparar_registro` para revisar sin escribir. Corrija todos los pendientes devueltos en una sola revisión. Si falta una cuenta habilitada, revise la combinación de moneda y operación antes del alta. Use el id confirmado únicamente después de completar la factura y sus detalles.
 
 Compruebe el contrato, los campos obligatorios y las consultas auxiliares. Si el contrato se obtiene omitiendo el argumento de datos, hágalo solo cuando la propia herramienta documente ese comportamiento. Para una familia, obtenga el contrato con el nombre de la familia y la `accion` exacta. Envíe `accion` y el objeto `argumentos` con los nombres y tipos del contrato. Un parámetro de texto JSON se envía como texto y un parámetro de objeto se envía como objeto.
 
