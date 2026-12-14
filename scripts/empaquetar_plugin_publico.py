@@ -18,6 +18,8 @@ def main():
     interfaz["displayName"] = "Versat MCP"
     interfaz["websiteURL"] = "https://versat.ag/"
     interfaz["supportURL"] = "https://docs.versat.ag/es/articles/7842409-canales-oficiales-de-atencion-al-cliente-de-versat"
+    interfaz["privacyPolicyURL"] = "https://docs.versat.ag/es/articles/7130007-politica-de-privacidad-versat"
+    interfaz["termsOfServiceURL"] = "https://docs.versat.ag/es/articles/5041890-terminos-de-uso"
     pruebas_positivas = [
         ("Empresa autorizada", "¿Cuál es mi empresa autorizada en Versat?",
          "Devuelve únicamente la empresa autorizada para la cuenta conectada."),
