@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "versat-mcp",
-  "version": "1.2.97",
-  "description": "Conecta el MCP de Versat e incluye la skill oficial para consultar y operar datos de negocio.",
+  "version": "1.2.98",
+  "description": "Conecta tu cuenta de Versat con Code Mode. Descubre operaciones con search y ejecútalas con execute.",
   "author": {
     "name": "Versat Platform"
   },

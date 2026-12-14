@@ -39,6 +39,31 @@ Después de instalar, conecte **versat** cuando el cliente solicite autenticaci�
 
 La instalación por plugin requiere que el servidor MCP tenga OAuth habilitado y que el cliente admita autenticación OAuth para servidores remotos. Si su instalación usa otra URL del MCP, utilice la [conexión manual](#conectar-al-mcp-de-versat) con la dirección entregada por su administrador. Consulte las guías de [Claude](https://support.claude.com/en/articles/13837440-use-plugins-in-claude), [Claude Code](https://code.claude.com/docs/en/plugin-marketplaces), [Codex](https://developers.openai.com/plugins/build/plugins) y [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins) si cambió la interfaz de instalación.
 
+### Confirmar la instalación en Codex
+
+Instale el plugin **versat-mcp** desde el marketplace **Versat Platform** en el perfil de Codex de la persona que lo usará. Si importó solo la skill, instale el plugin completo para registrar la conexión. La orden `codex mcp list` debe mostrar una fila `versat` habilitada. Ese listado confirma el registro de la conexión. La consulta de empresa confirma que la sesión tiene acceso efectivo.
+
+| Resultado en Codex | Acción |
+| --- | --- |
+| Falta la fila `versat` | Instale o habilite el plugin completo en el perfil afectado y abra una sesión nueva. |
+| `versat` requiere autenticación | Use **Conectar** o `codex mcp login versat` y complete la autorización en el navegador. Use la conexión vigente en las llamadas siguientes. |
+| `versat` está disponible, pero la sesión omite `search` o `execute` | Abra un chat nuevo en el mismo entorno. Si continúa, revise si la organización, el perfil o el proyecto deshabilitaron el servidor o limitaron sus herramientas. |
+| Las herramientas están disponibles, pero la consulta devuelve acceso denegado | El administrador de Versat debe revisar la habilitación MCP de esa cuenta. |
+
+Realice la primera consulta de empresa dentro de la sesión donde va a operar. No comparta tokens, contraseñas ni datos de la empresa para diagnosticar la instalación.
+
+### Mantener el plugin actualizado
+
+**Distribución administrada.** En un workspace compatible de ChatGPT y Codex, un administrador puede ir a **Admin → Plugins → Add → Import marketplace** e importar `https://github.com/Versat-Platform/versat_skills_mcp` desde la rama `main`, con **Path** vacío. La sincronización diaria actualiza el paquete distribuido. Configure la política **Installed** para los roles que deban recibirlo. Revise el informe del marketplace tras publicar una versión. Si hace falta adelantar la comprobación, use **Sync now**. La sincronización de distribución conserva la política del workspace. Cada persona autentica su propia conexión Versat cuando el cliente lo solicita. [Sincronización administrada desde GitHub](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github).
+
+**Instalaciones locales de Codex.** Para equipos gestionados por TI, se puede agendar la actualización del marketplace Git de Versat en el sistema operativo, con el mismo usuario y perfil donde se instaló el plugin:
+
+```bash
+codex plugin marketplace upgrade versat-platform --json
+```
+
+En Codex CLI 0.177.1 se comprobó en un perfil aislado que este comando pasa de la versión 1.2.97 a la 1.2.98 del plugin instalado y conserva el registro del servidor `versat`. Al repetirlo sin cambios, no se descarga otra versión. La prueba no ejecutó un nuevo login y no evaluó la vigencia de una credencial vencida. El administrador puede registrar el resultado, revisar el campo `errors` y comprobar que `codex mcp list` sigue mostrando `versat` habilitado. Una consulta autorizada confirma el acceso efectivo. Si un chat abierto conserva las herramientas anteriores, compruebe la actualización en una sesión nueva. [Configuración de marketplaces](https://developers.openai.com/plugins/build/plugins).
+
 ## Conectar al MCP de Versat
 
 Antes de conectar, entre al **sistema Versat con su usuario habitual** y genere allí un **Token Bearer**. Necesita ese token tanto para OAuth como para la conexión Bearer directa. Solicite al administrador la URL del MCP y la habilitación de acceso MCP si aún no los tiene. En los ejemplos se usa `https://mcp-versat.azurewebsites.net/mcp`; si le entregaron otra URL, use esa. No necesita instalar esta skill para conectar.
@@ -150,7 +175,7 @@ Usa el MCP versat para obtener su guía de uso.
 Después consulta los datos de mi empresa autorizada. No crees ni modifiques registros.
 ```
 
-El agente debe usar `versat_obtener_guia_uso` y `versat_buscar_empresas`. Una respuesta exitosa con los datos de la empresa confirma lectura autorizada. Listar tools o registrar una conexión solo confirma descubrimiento o configuración.
+En Code Mode versión 2, el agente obtiene la guía con `search` y consulta la empresa con `execute`, en modo `consultar`, usando la operación `versat_buscar_empresas` y su contrato. En una versión anterior, siga la ruta que publique el servidor. Una respuesta exitosa con los datos de la empresa confirma lectura autorizada. Listar tools o registrar una conexión solo confirma descubrimiento o configuración.
 
 Después puede solicitar una consulta de negocio, por ejemplo:
 
