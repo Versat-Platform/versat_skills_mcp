@@ -1,5 +1,11 @@
 # Preparación para publicar Versat en el directorio de plugins de OpenAI
 
+## Paquete remoto para Work y Codex
+
+Ejecute `python3 scripts/empaquetar_plugin_publico.py` desde la raíz para generar `.tmp/publicacion-openai/versat-plugin.zip`. El paquete contiene la skill vigente y un servidor MCP remoto con OAuth y registro dinámico. Los extremos OAuth deben coincidir con los metadatos publicados por el servidor. No contiene credenciales ni encabezados personalizados.
+
+El paquete se prepara por separado del marketplace local. Su publicación requiere cargarlo en el portal, verificar el dominio, completar la conexión y el escaneo de herramientas, aportar los datos de revisión exigidos y superar la revisión de OpenAI. El portal debe confirmar que las dos herramientas detectadas son `search` y `execute`. Hasta completar ese proceso no se ha comprobado la disponibilidad en Work.
+
 Este expediente reúne los datos para una primera publicación pública del plugin **Versat** en ChatGPT y Codex. La publicación se realiza en https://platform.openai.com/plugins con la opción **With MCP**. El marketplace Git de este repositorio sirve para instalación directa y pruebas; no incorpora por sí solo el plugin al directorio público.
 
 Fuentes de requisitos: [envío](https://developers.openai.com/plugins/deploy/submission), [errores y límites del formulario](https://developers.openai.com/plugins/deploy/submission-errors), [revisión MCP](https://developers.openai.com/plugins/deploy/app-review) y [normas para plugins](https://developers.openai.com/plugins/app-guidelines). Revisado el 25 de septiembre de 2026.
