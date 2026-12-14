@@ -16,7 +16,7 @@ Fuentes de requisitos: [envío](https://developers.openai.com/plugins/deploy/sub
 | --- | --- |
 | Tipo | With MCP, servidor remoto y skill opcional |
 | URL MCP universal | `https://mcp-versat.azurewebsites.net/mcp` |
-| Nombre público | `Versat` |
+| Nombre público | `Versat MCP` |
 | Descripción breve | `Consulta y opera en Versat` |
 | Descripción larga | `Conecta tu cuenta de Versat para consultar la empresa autorizada, entidades, facturas, recibos y catálogos. Puedes preparar y procesar registros mediante herramientas que validan el acceso y los datos requeridos. Cada persona utiliza sus propias credenciales y solo ve la información que su cuenta permite.` |
 | Desarrollador | `Versat Platform`, sujeto a coincidencia con la identidad empresarial verificada en OpenAI Platform |
