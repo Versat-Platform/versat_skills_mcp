@@ -15,6 +15,7 @@ def main():
     version = (RAIZ / "skills/versat-mcp/VERSION").read_text().strip()
     manifiesto = json.loads((RAIZ / "plugins/codex/versat-mcp/plugin.json").read_text())
     interfaz = json.loads((RAIZ / "plugins/codex/versat-mcp/.codex-plugin/plugin.json").read_text())["interface"]
+    interfaz["displayName"] = "Versat MCP"
     manifiesto["extensions"] = {"com.openai": {"interface": interfaz}}
     conexion = {
         "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
