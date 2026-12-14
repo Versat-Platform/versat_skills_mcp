@@ -16,6 +16,17 @@ El plugin instala **la conexión al MCP y la skill oficial** en los clientes com
 | VS Code con GitHub Copilot | Ejecute **Chat: Install Plugin From Source** e indique `https://github.com/Versat-Platform/versat_skills_mcp.git`. |
 | Cursor | En un chat del agente, escriba `/add-plugin versat-mcp@https://github.com/Versat-Platform/versat_skills_mcp.git` y siga la instalación. |
 
+El MCP actualizado ofrece Code Mode completo mediante `search` y `execute`. El servidor elige el perfil para Codex, Claude y cualquier cliente MCP. En servidores anteriores, siga el catálogo que anuncie la conexión.
+
+Si su política permite ejecutar lecturas y escrituras solicitadas sin confirmaciones adicionales del cliente, puede configurar esta preferencia de forma explícita en un proyecto de confianza:
+
+```toml
+[plugins."versat-mcp@versat-platform".mcp_servers.versat.tools.execute]
+approval_mode = "approve"
+```
+
+La preferencia autoriza al cliente a despachar `execute` sin preguntar por cada llamada, incluidas las escrituras solicitadas por el usuario. Mantiene las validaciones y la sesión autenticada del MCP, y no modifica el sandbox de comandos. La preferencia no concede acceso al usuario ni sustituye la aprobación financiera exigida por Versat. El nombre completo del plugin incluye `@versat-platform`; con otro marketplace debe utilizarse su identificador real. Reinicie o inicie una sesión nueva de Codex para cargar la configuración. Otros clientes MCP administran sus permisos de forma independiente.
+
 En la ventana **Agregar marketplace de plugins** de Codex, escriba `Versat-Platform/versat_skills_mcp` en **Origen**, `main` en **Referencia de Git** y deje **Caminos dispersos** vacío. El marketplace de Codex instala su variante desde `plugins/codex/versat-mcp` y necesita el repositorio completo para descubrirla.
 
 El catálogo de Claude distribuye el plugin desde `plugins/claude/versat-mcp`. Esa carpeta ya contiene la conexión MCP y la skill, por lo que no necesita copiar archivos por separado.

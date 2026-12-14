@@ -5,6 +5,18 @@ description: "Consultar, preparar y operar registros en Versat. Incluye rutas di
 
 # Versat MCP
 
+## Perfil Code Mode
+
+El perfil predeterminado de MCP Versat publica `search` y `execute` en HTTP y stdio. Use `search` para descubrir operaciones o consultar sus contratos cuando sea necesario. Busque por tarea, recurso o nombre exacto. Siga las señales de alcance, selección y detención de la respuesta.
+
+En la versión 1, use `execute` para las dos lecturas del piloto. En la versión 2, use `consultar` para una operación o `componer` para combinar lecturas. Pase los datos como objeto `entrada`.
+
+Para consultar solo una entidad por RUC en la versión 2, llame directamente a `execute` con `modo=consultar`, `operacion=versat_buscar_entidades_por_ruc` y `entrada={ruc: texto}`. Use el nombre del candidato único con alcance completo. Para combinar con recibos, busque primero el flujo de recibos por RUC.
+
+Para una escritura habilitada y solicitada por el usuario, use `execute` con `modo=escribir`, la operación y los argumentos del contrato. La sesión MCP autenticada determina el acceso y la empresa. Ante una escritura incierta, conserve los identificadores confirmados y concilie el estado.
+
+Para crear una factura financiera simple con una clasificación, use la operación `registrar_factura_financiera` si el perfil la ofrece: con `versionContrato=2`, `modo=escribir` y `entrada` que contenga `cabecera` y `clasificacion`. Si necesita el contrato, búsquelo una sola vez por ese nombre exacto. La operación prepara y registra el borrador solo si los datos están completos y no hay elecciones; si devuelve pendientes o alternativas, deténgase y resuélvalos. El servidor no solicita una aprobación adicional ni aplica la factura; el cliente puede aplicar su propia política. Si la operación no está disponible, use el flujo de preparación y alta que publique el servidor. No repita un alta parcial o incierta.
+
 ## Preparar con historial
 
 Para sugerir datos faltantes en AF31, AI71, AG91 o AF51, llame directamente a `versat_preparar_registro` si está visible y el borrador ya tiene el contexto requerido. Envíe el recurso y los JSON parciales de cabecera y detalles como texto en `cabeceraJson` y `detallesJson`. Conserve `detalle`, `cuerpo` y `subdetalles`. Para AF51 envíe la entidad del recibo y todos los detalles `Financ_factura` juntos, cada uno con su propia entidad y operación de documento. Caja usa Entrada/Salida y moneda. Use las sugerencias verificadas y sus documentos fuente para responder. La preparación es de solo lectura.
@@ -34,7 +46,9 @@ Para registrar y aplicar una factura AF31, AI71 o AG91, envíe `validarParaAplic
 
 Compruebe el contrato, los campos obligatorios y las consultas auxiliares. Si el contrato se obtiene omitiendo el argumento de datos, hágalo solo cuando la propia herramienta documente ese comportamiento. Para una familia, obtenga el contrato con el nombre de la familia y la `accion` exacta. Envíe `accion` y el objeto `argumentos` con los nombres y tipos del contrato. Un parámetro de texto JSON se envía como texto y un parámetro de objeto se envía como objeto.
 
-Resuelva referencias con las consultas disponibles y confirme en la conversación los datos o acciones que lo requieran. Use la conexión vigente. Si falta un requisito necesario, pida el dato o explique el impedimento antes de escribir. Conserve los identificadores de las etapas confirmadas. Si recibió un resultado parcial o incierto, concilie el estado antes de seguir y evite reenviar la escritura. En recursos con estado, un borrador puede quedar fuera de las consultas hasta que se aplique.
+Resuelva referencias con las consultas disponibles y confirme en la conversación los datos o acciones que lo requieran. Use la conexión vigente. Si falta un requisito necesario, pida el dato o explique el impedimento antes de escribir. Conserve los identificadores de las etapas confirmadas. Si recibió un resultado parcial o incierto, concilie el estado antes de seguir y evite reenviar la escritura. En recursos con `Status`, los registros en `Borrador` no aparecen en búsquedas ni listados, incluso filtrando por id o por `Status=Borrador`. Una consulta vacía no demuestra inexistencia. No aplique un documento para hacerlo visible.
+
+Edite los borradores por el id confirmado en el alta. Envíe solo campos editables y omita Status. Para detalles use el id del detalle y el vínculo exigido por el contrato. Compruebe las referencias antes de escribir. En AI11 envíe Vendedor_id solo con un vendedor activo. En AR11 y AR51 Versat valida el estado al guardar. No invente saldos, contratos ni fechas. Si falta contexto para validar una referencia o un padre, deténgase sin repetir el alta. Concilie toda respuesta incierta antes de continuar.
 
 ## Interpretar el resultado
 
