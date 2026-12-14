@@ -1,7 +1,7 @@
 {
   "name": "versat-mcp",
-  "version": "1.2.97",
-  "description": "Conecta el MCP de Versat e incluye la skill oficial para consultar y operar datos de negocio.",
+  "version": "1.2.98",
+  "description": "Conecta tu cuenta de Versat con Code Mode. Descubre operaciones con search y ejecútalas con execute.",
   "author": {
     "name": "Versat Platform"
   },
@@ -10,8 +10,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Versat",
-    "shortDescription": "Consulta y opera en Versat",
-    "longDescription": "Conecta tu cuenta de Versat para consultar la empresa autorizada, entidades, facturas, recibos, recursos humanos y catálogos. Puedes preparar y procesar registros mediante herramientas que validan el acceso y los datos requeridos. Cada persona utiliza sus propias credenciales y solo ve la información que su cuenta permite.",
+    "shortDescription": "Versat con Code Mode",
+    "longDescription": "Conecta tu cuenta de Versat con dos herramientas MCP. Usa search para descubrir operaciones y consultar sus contratos. Usa execute para consultar, combinar lecturas y realizar escrituras autorizadas. Las operaciones incluyen empresa, entidades, facturas, recibos, recursos humanos y catálogos de tu cuenta.",
     "logo": "./assets/versat-icono.png",
     "composerIcon": "./assets/versat-icono.png",
     "developerName": "Versat Platform",
