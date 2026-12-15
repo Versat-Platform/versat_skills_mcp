@@ -14,6 +14,7 @@ ORIGEN = "https://mcp-versat.azurewebsites.net"
 def main():
     version = (RAIZ / "skills/versat-mcp/VERSION").read_text().strip()
     manifiesto = json.loads((RAIZ / "plugins/codex/versat-mcp/plugin.json").read_text())
+    manifiesto["name"] = "versat-work"
     manifiesto["description"] = "Conecta tu cuenta de Versat y opera con sus herramientas de negocio."
     interfaz = json.loads((RAIZ / "plugins/codex/versat-mcp/.codex-plugin/plugin.json").read_text())["interface"]
     interfaz["displayName"] = "Versat"
