@@ -62,7 +62,7 @@ Realice la primera consulta de empresa dentro de la sesión donde va a operar. N
 codex plugin marketplace upgrade versat-platform --json
 ```
 
-En Codex CLI 0.177.1 se comprobó en un perfil aislado que este comando pasa de la versión 1.2.97 a la 1.2.98 del plugin instalado y conserva el registro del servidor `versat`. Al repetirlo sin cambios, no se descarga otra versión. La prueba no ejecutó un nuevo login y no evaluó la vigencia de una credencial vencida. El administrador puede registrar el resultado, revisar el campo `errors` y comprobar que `codex mcp list` sigue mostrando `versat` habilitado. Una consulta autorizada confirma el acceso efectivo. Si un chat abierto conserva las herramientas anteriores, compruebe la actualización en una sesión nueva. [Configuración de marketplaces](https://developers.openai.com/plugins/build/plugins).
+En Codex CLI 0.177.1 se comprobó en un perfil aislado que este comando pasa de la versión 1.2.97 a la 1.2.99 del plugin instalado y conserva el registro del servidor `versat`. Al repetirlo sin cambios, no se descarga otra versión. La prueba no ejecutó un nuevo login y no evaluó la vigencia de una credencial vencida. El administrador puede registrar el resultado, revisar el campo `errors` y comprobar que `codex mcp list` sigue mostrando `versat` habilitado. Una consulta autorizada confirma el acceso efectivo. Si un chat abierto conserva las herramientas anteriores, compruebe la actualización en una sesión nueva. [Configuración de marketplaces](https://developers.openai.com/plugins/build/plugins).
 
 ## Conectar al MCP de Versat
 
