@@ -126,10 +126,13 @@ archivos_plugin.each do |archivo|
 end
 abort "Manifiesto del plugin Codex divergente" unless plugin_codex_distribuido == plugin_codex && plugin_portatil_codex == plugin
 abort "Icono del plugin Codex divergente" unless (paquete_codex / "assets/versat-icono.png").binread == (raiz / "assets/versat-icono.png").binread
-[["mcp.json", "headers", mcp_portatil], [".mcp.json", "http_headers", mcp_nativo]].each do |archivo, clave, base|
-  esperado = base.fetch("mcpServers").fetch("versat").merge(clave => { "X-Versat-Mcp-Catalogo" => "compacto-v1" })
+esperado = mcp_portatil.fetch("mcpServers").fetch("versat").merge("headers" => { "X-Versat-Mcp-Catalogo" => "compacto-v1" })
+adaptador = paquete_codex / "versat_work.py"
+abort "Falta el adaptador para Work" unless adaptador.file? && !adaptador.symlink?
+nativo = { "type" => "stdio", "command" => "/usr/bin/python3", "args" => ["-I", adaptador.basename.to_s] }
+{ "mcp.json" => esperado, ".mcp.json" => nativo }.each do |archivo, servidor|
   codex = JSON.parse((paquete_codex / archivo).read)
-  abort "Configuración MCP Codex divergente: #{archivo}" unless codex.fetch("mcpServers") == { "versat" => esperado }
+  abort "Configuración MCP Codex divergente: #{archivo}" unless codex.fetch("mcpServers") == { "versat" => servidor }
 end
 
 puts "Distribución de skills y plugin válida."

@@ -1,11 +1,9 @@
 {
   "mcpServers": {
     "versat": {
-      "type": "http",
-      "url": "https://mcp-versat.azurewebsites.net/mcp",
-      "http_headers": {
-        "X-Versat-Mcp-Catalogo": "compacto-v1"
-      }
+      "type": "stdio",
+      "command": "/usr/bin/python3",
+      "args": ["-I", "versat_work.py"]
     }
   }
 }
