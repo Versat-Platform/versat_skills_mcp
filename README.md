@@ -39,6 +39,12 @@ Después de instalar, conecte **versat** cuando el cliente solicite autenticaci�
 
 La instalación por plugin requiere que el servidor MCP tenga OAuth habilitado y que el cliente admita autenticación OAuth para servidores remotos. Si su instalación usa otra URL del MCP, utilice la [conexión manual](#conectar-al-mcp-de-versat) con la dirección entregada por su administrador. Consulte las guías de [Claude](https://support.claude.com/en/articles/13837440-use-plugins-in-claude), [Claude Code](https://code.claude.com/docs/en/plugin-marketplaces), [Codex](https://developers.openai.com/plugins/build/plugins) y [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins) si cambió la interfaz de instalación.
 
+### Work en macOS
+
+El adaptador de Work requiere Python 3 en `/usr/bin/python3`, ChatGPT en `/Applications/ChatGPT.app` y una conexión OAuth de Versat activa en Codex. El plugin inicia el cliente local incluido en ChatGPT y solicita el catálogo compacto en la misma dirección de Versat. Codex gestiona las credenciales. El adaptador no las copia ni inicia un flujo de acceso.
+
+Para comprobar la conexión sin leer datos de empresa, solicite en Work el contrato de `versat_buscar_empresas` con `versat_obtener_contrato_herramienta`. En Codex, busque la misma operación con `search`. El adaptador no concede aprobaciones interactivas ni reintenta escrituras.
+
 ### Confirmar la instalación en Codex
 
 Instale el plugin **versat-mcp** desde el marketplace **Versat Platform** en el perfil de Codex de la persona que lo usará. Si importó solo la skill, instale el plugin completo para registrar la conexión. La orden `codex mcp list` debe mostrar una fila `versat` habilitada. Ese listado confirma el registro de la conexión. La consulta de empresa confirma que la sesión tiene acceso efectivo.
@@ -62,7 +68,7 @@ Realice la primera consulta de empresa dentro de la sesión donde va a operar. N
 codex plugin marketplace upgrade versat-platform --json
 ```
 
-En Codex CLI 0.177.1 se comprobó en un perfil aislado que este comando pasa de la versión 1.2.97 a la 1.2.99 del plugin instalado y conserva el registro del servidor `versat`. Al repetirlo sin cambios, no se descarga otra versión. La prueba no ejecutó un nuevo login y no evaluó la vigencia de una credencial vencida. El administrador puede registrar el resultado, revisar el campo `errors` y comprobar que `codex mcp list` sigue mostrando `versat` habilitado. Una consulta autorizada confirma el acceso efectivo. Si un chat abierto conserva las herramientas anteriores, compruebe la actualización en una sesión nueva. [Configuración de marketplaces](https://developers.openai.com/plugins/build/plugins).
+En Codex CLI 0.177.1 se comprobó en un perfil aislado que este comando pasa de la versión 1.2.97 a la 1.2.100 del plugin instalado y conserva el registro del servidor `versat`. Al repetirlo sin cambios, no se descarga otra versión. La prueba no ejecutó un nuevo login y no evaluó la vigencia de una credencial vencida. El administrador puede registrar el resultado, revisar el campo `errors` y comprobar que `codex mcp list` sigue mostrando `versat` habilitado. Una consulta autorizada confirma el acceso efectivo. Si un chat abierto conserva las herramientas anteriores, compruebe la actualización en una sesión nueva. [Configuración de marketplaces](https://developers.openai.com/plugins/build/plugins).
 
 ## Conectar al MCP de Versat
 

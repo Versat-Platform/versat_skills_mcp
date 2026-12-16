@@ -5,7 +5,7 @@
   "skills": [
     {
       "name": "versat-mcp",
-      "version": "1.2.99",
+      "version": "1.2.100",
       "path": "skills/versat-mcp",
       "versionFile": "skills/versat-mcp/VERSION",
       "entrypoint": "skills/versat-mcp/SKILL.md",
@@ -17,7 +17,7 @@
       ],
       "sha256": {
         "SKILL.md": "df5b0191aa1e2fea2eb7e74ce65bfc5b74d8c140b2fe7d99a70d26136d493d03",
-        "VERSION": "d5ed707d498623aff4d026d6e7b178d4fc63f4f35561ee42cf312d423ebcc49e",
+        "VERSION": "68e33cc47aaeaa5135e26ff111534fef2140398d1ecf2feaccdaf027a27393eb",
         "agents/openai.yaml": "b0788fc9640d306cf9ac66d5ad685806a0d86ac4c684ce591684232107ff9ea3"
       }
     }
