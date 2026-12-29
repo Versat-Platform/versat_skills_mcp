@@ -17,6 +17,12 @@ Use la versión indicada por `search`. Para `versionContrato=2`, use `consultar`
 
 Para consultar solo una entidad por RUC en la versión 2, llame directamente a `execute` con `modo=consultar`, `operacion=versat_buscar_entidades_por_ruc` y `entrada={ruc: texto}`. Use el nombre del candidato único con alcance completo. Para combinar con recibos, busque primero el flujo de recibos por RUC.
 
+Para listar productos activos del catálogo de insumos agrícolas, llame directamente a `execute` con `versionContrato=2`, `modo=consultar`, `operacion=versat_listar_productos_insumos` y `entrada={filtroCampo: "Producto_status", filtroValor: "Activo"}`. Si usa `search`, copie `llamadaSugerida.argumentos` en `execute`. Revise el alcance y siga la paginación cuando corresponda.
+
+Para consultar la empresa autorizada de la sesión, use directamente `versat_buscar_empresas` con `entrada={}`. Para listar clientes o proveedores activos, use `versat_listar_entidades` con `tipoEntidad=Cliente|Proveedor`, `estadoEntidad=Activo` y `vistaResumida=true`. Para materiales activos, use `versat_listar_materiales` con el filtro de estado anterior. Pase esas operaciones a `execute` en modo `consultar`.
+
+Si `search` devuelve `llamadaSugerida`, use sus argumentos. Si devuelve `plantillaLlamada`, complete `argumentosPendientes` en `entrada` con datos confirmados antes de ejecutar. Use `contratoDatos` para preparar el árbol de un pedido o una factura de insumos con líneas. Revise `respuesta` para interpretar los datos y continuar dentro del alcance indicado.
+
 Para una escritura habilitada y solicitada por el usuario, use `execute` con `modo=escribir`, la operación y los argumentos del contrato. La sesión MCP autenticada determina el acceso y la empresa. Ante una escritura incierta, conserve los identificadores confirmados y concilie el estado.
 
 Para crear una factura financiera simple con una clasificación, use la operación `registrar_factura_financiera` si el perfil la ofrece: con `versionContrato=2`, `modo=escribir` y `entrada` que contenga `cabecera` y `clasificacion`. Si necesita el contrato, búsquelo una sola vez por ese nombre exacto. La operación prepara y registra el borrador solo si los datos están completos y no hay elecciones; si devuelve pendientes o alternativas, deténgase y resuélvalos. El servidor no solicita una aprobación adicional ni aplica la factura; el cliente puede aplicar su propia política. Si la operación no está disponible, use el flujo de preparación y alta que publique el servidor. No repita un alta parcial o incierta.
